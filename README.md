@@ -57,6 +57,7 @@ uninstall.sh                    Uninstaller
 Run on Raspberry Pi OS Desktop:
 
 ```bash
+git clone https://github.com/PiSugar/whisplay-plus.git ~/whisplay-plus
 cd ~/whisplay-plus
 sudo bash install.sh
 sudo reboot
@@ -94,16 +95,6 @@ dtparam=display_dsi=1
 
 Do not add an empty `dtoverlay=` line for this use case; that disables
 automatic HAT EEPROM overlay loading globally.
-
-The current hardware uses an active-high backlight signal. For an older board
-whose backlight is active low, use this overlay line instead:
-
-```ini
-dtoverlay=whisplay-plus,backlight_active_low
-```
-
-If the overlay is loaded automatically from the HAT EEPROM, add
-`dtparam=backlight_active_low=on` before the overlay is loaded instead.
 
 ### Grove Port.X mode
 
@@ -214,4 +205,4 @@ Press `Esc`, `q`, or the **Quit** button to exit.
 - MQC5883P uses address `0x2c` and chip ID `0x80` on this Whisplay Hat+ design. The main branch does not probe or support the former QMC6309 sensor.
 - The magnetometer is sensitive to the onboard speaker, magnets, cables and nearby metal. A hard-iron/soft-iron calibration is still recommended for accurate heading.
 - The demo uses user-space I2C for QMI8658B/MQC5883P so it can run without an IIO kernel driver.
-- HAT EEPROM can name `whisplay-plus.dtbo`; users can override the display port with `dtparam=display_dsi=1` and old-board backlight polarity with `dtparam=backlight_active_low=on` while keeping EEPROM auto-loading enabled.
+- HAT EEPROM can name `whisplay-plus.dtbo`. Users can override the display port with `dtparam=display_dsi=1` while keeping EEPROM auto-loading enabled.
