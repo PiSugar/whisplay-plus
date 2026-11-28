@@ -1,5 +1,7 @@
 # Whisplay Hat+ Driver for Raspberry Pi 3B/4B/5
 
+<img src="https://docs.pisugar.com/img/whisplay_logo@4x-8.png" alt="Whisplay AI Chatbot" width="200" />
+
 > ESP32-P4 work is tracked in [`esp32p4/`](esp32p4/README.md). The existing
 > Linux driver and installer below remain the Raspberry Pi implementation.
 
