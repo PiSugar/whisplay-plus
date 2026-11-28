@@ -13,7 +13,7 @@ Whisplay Hat+ driver project for Raspberry Pi OS Desktop on Raspberry Pi 3B/3B+,
 | --- | --- |
 | Display | ST7701P, 480x640, MIPI-DSI 2-lane, RGB888 |
 | Touch | GT911, DSI connector I2C, address `0x5d` |
-| Sound | Whisplay Sound, ES8389 `0x10` or WM8960 `0x1a`, I2S + I2C1 |
+| Sound | Whisplay Sound with ES8389 (`0x10`), I2S audio and I2C1 control |
 | IMU | QMI8658B, I2C1 address `0x6b`, expected ID `0x05` |
 | Magnetometer | MQC5883P, I2C1 address `0x2c`, expected ID `0x80` |
 | RGB LED | Same physical pins as Whisplay runtime: BOARD `22/18/16` |
