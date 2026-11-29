@@ -98,6 +98,31 @@ dtparam=display_dsi=1
 Do not add an empty `dtoverlay=` line for this use case; that disables
 automatic HAT EEPROM overlay loading globally.
 
+### Display backlight brightness
+
+On a Raspberry Pi OS kernel with `pwm-gpio` and `pwm-backlight` support, add
+`pwm_backlight` to your existing Whisplay Plus overlay line in
+`/boot/firmware/config.txt`, retaining any other parameters. For example, on a
+Pi 5:
+
+```ini
+dtoverlay=whisplay-plus,pwm_backlight
+```
+
+On a Pi 3 or 4, use `dtoverlay=whisplay-plus,display_dsi=1,pwm_backlight`.
+After reboot, open **Preferences → Control Centre → Screens** on Raspberry Pi
+OS Desktop. Right-click the Whisplay DSI display and choose **Brightness**.
+
+From a terminal, write a value from 0 (off) through 100 (full brightness):
+
+```bash
+echo 50 | sudo tee /sys/class/backlight/whisplay-backlight/brightness
+```
+
+The backlight uses 500 Hz software PWM on GPIO22. Boards that require inverted
+backlight polarity can also set `backlight_active_low` on the same overlay line.
+Omit `pwm_backlight` to use the original GPIO on/off control.
+
 ### Grove Port.X mode
 
 The overlay drives GPIO27 (BOARD pin 13) low (`0`) by default, selecting I2C on
@@ -145,6 +170,10 @@ Pushes to `main` and `develop` build and validate the image. `develop` updates
 the `develop-latest` prerelease, while a `v*` tag creates a normal GitHub
 Release. The workflow can also be run manually; manual and `main` builds keep
 their assets as workflow artifacts instead of publishing a Release.
+
+The repository version is tracked in [`VERSION`](VERSION). Update it in the
+release commit and create an annotated tag in the form `vX.Y.Z` on that commit.
+The release workflow checks that the tag matches the version file.
 
 ## Verify
 

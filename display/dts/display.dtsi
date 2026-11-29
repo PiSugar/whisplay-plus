@@ -22,6 +22,7 @@ fragment@0 {
 			reg = <0>;
 			reset-gpios = <&gpio 4 1>;
 			ledc-gpios = <&gpio 22 0>;
+			backlight = <0>;
 			status = "okay";
 
 			port {
@@ -97,6 +98,7 @@ fragment@3 {
 			reg = <0>;
 			reset-gpios = <&gpio 4 1>;
 			ledc-gpios = <&gpio 22 0>;
+			backlight = <0>;
 			status = "okay";
 
 			port {

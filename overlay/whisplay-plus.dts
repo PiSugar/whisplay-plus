@@ -32,10 +32,34 @@
 		};
 	};
 
+	fragment@12 {
+		target-path = "/";
+
+		__dormant__ {
+			backlight_pwm: whisplay-backlight-pwm {
+				compatible = "pwm-gpio";
+				#pwm-cells = <3>;
+				gpios = <&gpio 22 0>;
+			};
+
+			whisplay_backlight: whisplay-backlight {
+				compatible = "pwm-backlight";
+				pwms = <&backlight_pwm 0 2000000 0>;
+				brightness-levels = <0 100>;
+				num-interpolated-steps = <100>;
+				default-brightness-level = <100>;
+			};
+		};
+	};
+
 	__overrides__ {
 		display_dsi = <0>,"!0!1!2=3=4=5";
+		pwm_backlight = <0>,"=12",
+				<&panel0>,"backlight:0{0=0,false=0,off=0,=",<&whisplay_backlight>,"}",
+				<&panel1>,"backlight:0{0=0,false=0,off=0,=",<&whisplay_backlight>,"}";
 		backlight_active_low = <&panel0>,"ledc-gpios:8",
-				       <&panel1>,"ledc-gpios:8";
+				       <&panel1>,"ledc-gpios:8",
+				       <&whisplay_backlight>,"pwms:12";
 		/* Toggle GPIO_ACTIVE_LOW in the gpio-hog's flags cell. */
 		port_x_uart = <&port_x_select>,"gpios:4";
 	};

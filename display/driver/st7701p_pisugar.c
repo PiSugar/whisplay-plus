@@ -15,6 +15,7 @@
  * Init sequence from: "2.8TR+ST7701S MIPI 2Lane .txt"
  */
 
+#include <linux/backlight.h>
 #include <linux/delay.h>
 #include <linux/gpio/consumer.h>
 #include <linux/mod_devicetable.h>
@@ -463,10 +464,6 @@ static int st7701p_probe(struct mipi_dsi_device *dsi)
 	if (IS_ERR(ctx->reset_gpio))
 		return PTR_ERR(ctx->reset_gpio);
 
-	ctx->ledc_gpio = devm_gpiod_get_optional(dev, "ledc", GPIOD_OUT_LOW);
-	if (IS_ERR(ctx->ledc_gpio))
-		return PTR_ERR(ctx->ledc_gpio);
-
 	mode_flags = MIPI_DSI_MODE_VIDEO;
 	if (!strcmp(video_mode, "burst")) {
 		mode_flags |= MIPI_DSI_MODE_VIDEO_BURST;
@@ -502,6 +499,16 @@ static int st7701p_probe(struct mipi_dsi_device *dsi)
 		       DRM_MODE_CONNECTOR_DSI);
 	ctx->panel.prepare_prev_first = true;
 
+	ret = drm_panel_of_backlight(&ctx->panel);
+	if (ret)
+		return dev_err_probe(dev, ret, "failed to get panel backlight\n");
+
+	if (!ctx->panel.backlight) {
+		ctx->ledc_gpio = devm_gpiod_get_optional(dev, "ledc", GPIOD_OUT_LOW);
+		if (IS_ERR(ctx->ledc_gpio))
+			return PTR_ERR(ctx->ledc_gpio);
+	}
+
 	drm_panel_add(&ctx->panel);
 	mipi_dsi_set_drvdata(dsi, ctx);
 
@@ -527,6 +534,9 @@ static void st7701p_shutdown(struct mipi_dsi_device *dsi)
 
 	if (!ctx)
 		return;
+
+	if (ctx->panel.backlight)
+		backlight_disable(ctx->panel.backlight);
 
 	st7701p_unprepare(&ctx->panel);
 }
