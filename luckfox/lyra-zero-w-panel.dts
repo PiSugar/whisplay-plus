@@ -1,0 +1,109 @@
+/dts-v1/;
+/plugin/;
+
+/* Luckfox RK3506 BSP simple-panel-dsi. Keep the vendor DSI graph and supply. */
+&{/dsi@ff640000/panel@0} {
+    width-mm = <43>;
+    height-mm = <57>;
+    dsi,lanes = <2>;
+    dsi,format = <0>; /* RGB888 */
+    dsi,flags = <0xa03>; /* video burst, low-power commands, non-continuous clock */
+    reset-delay-ms = <12>;
+    init-delay-ms = <25>;
+    /* Generic writes, then DCS sleep-out and display-on. */
+    panel-init-sequence = [
+        29 00 06 ff 77 01 00 00 13
+        23 00 02 ef 08
+        23 00 02 3a 77
+        29 00 06 ff 77 01 00 00 10
+        29 00 03 c0 4f 00
+        29 00 03 c1 0c 02
+        29 00 03 c2 37 06
+        29 00 11 b0 40 c3 96 0c 12 08 07 06 06 20 03 92 10 66 af 9d
+        29 00 11 b1 40 c3 95 0e 11 07 0a 09 09 22 05 11 0f 28 ee d9
+        29 00 06 ff 77 01 00 00 11
+        23 00 02 b0 3d
+        23 00 02 b1 7f
+        23 00 02 b2 89
+        23 00 02 b3 80
+        23 00 02 b5 49
+        23 00 02 b7 85
+        23 00 02 b8 23
+        23 00 02 c1 78
+        23 00 02 c2 78
+        23 00 02 d0 88
+        29 00 04 e0 00 00 02
+        29 00 0c e1 07 c0 07 c0 06 c0 06 c0 00 24 24
+        29 00 0e e2 20 20 22 22 8d c0 00 00 8c c0 00 00 00
+        29 00 05 e3 00 00 22 22
+        29 00 03 e4 44 44
+        29 00 11 e5 09 91 3c a0 0b 93 3c a0 0d 8d 3c a0 0f 8f 3c a0
+        29 00 05 e6 00 00 22 22
+        29 00 03 e7 44 44
+        29 00 11 e8 08 90 3c a0 0a 92 3c a0 0c 8c 3c a0 0e 8e 3c a0
+        29 00 08 eb 02 01 e4 e4 88 00 00
+        29 00 11 ed ff 04 56 7f ba 2f ff ff ff ff f2 ab f7 65 40 ff
+        29 00 07 ef 08 08 08 45 3f 54
+        29 00 06 ff 77 01 00 00 00
+        05 78 01 11
+        05 14 01 29
+    ];
+};
+
+&{/dsi@ff640000/panel@0/display-timings/timing0} {
+    clock-frequency = <26800000>;
+    hactive = <480>;
+    hfront-porch = <30>;
+    hsync-len = <12>;
+    hback-porch = <30>;
+    vactive = <640>;
+    vfront-porch = <20>;
+    vsync-len = <4>;
+    vback-porch = <20>;
+    hsync-active = <0>;
+    vsync-active = <0>;
+};
+
+/* Physical pin 15 drives LEDC high. */
+&{/pinctrl/gpio@ff940000} {
+    whisplay-backlight-enable {
+        gpio-hog;
+        gpios = <5 0>;
+        output-high;
+        line-name = "whisplay-plus-backlight";
+    };
+};
+
+/* RM_IO0/1 are shared by the DSI connector and header pins 3/5. */
+&{/i2c@ff060000} { status = "disabled"; };
+
+&{/pinctrl} {
+    whisplay-plus {
+        whisplay_touch: touch-pins {
+            /* The GT911 releases reset and interrupt to high impedance. */
+        };
+        whisplay_i2c1: i2c1-pins {
+            /* build-panel-dtb.sh supplies the BSP pull-up phandle. */
+        };
+    };
+};
+
+&{/i2c@ff050000} {
+    status = "okay";
+    clock-frequency = <100000>;
+    pinctrl-names = "default";
+    pinctrl-0 = <&whisplay_i2c1>;
+    #address-cells = <1>;
+    #size-cells = <0>;
+
+    touchscreen@5d {
+        compatible = "goodix,gt911";
+        pinctrl-names = "default";
+        pinctrl-0 = <&whisplay_touch>;
+        reg = <0x5d>;
+        touchscreen-size-x = <480>;
+        touchscreen-size-y = <640>;
+        touchscreen-inverted-x;
+        touchscreen-inverted-y;
+    };
+};

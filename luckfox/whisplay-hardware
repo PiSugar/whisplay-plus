@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Control Whisplay Hat+ hardware on a Lyra Zero W Buildroot image."""
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+
+LEDS = Path("/sys/class/leds")
+
+
+def led(name, value):
+    device = LEDS / ("whisplay:" + name)
+    (device / "brightness").write_text((device / "max_brightness").read_text() if value else "0")
+
+
+class I2CBus:
+    """Use the i2c-tools already shipped by the vendor Buildroot image."""
+    def read_i2c_block_data(self, addr, reg, length):
+        data = subprocess.check_output(["i2ctransfer", "-y", "1", f"w1@{addr}", str(reg), f"r{length}"])
+        return [int(byte, 16) for byte in data.split()]
+
+    def read_byte_data(self, addr, reg):
+        return self.read_i2c_block_data(addr, reg, 1)[0]
+
+    def write_byte_data(self, addr, reg, value):
+        subprocess.run(["i2ctransfer", "-y", "1", f"w2@{addr}", str(reg), str(value)], check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="cmd", required=True)
+    commands.add_parser("rgb").add_argument("color", choices=["red", "green", "blue", "white", "off"])
+    commands.add_parser("port").add_argument("mode", choices=["i2c", "uart"])
+    commands.add_parser("sensors")
+    commands.add_parser("button")
+    args = parser.parse_args()
+    if args.cmd == "rgb":
+        for channel in ("red", "green", "blue"):
+            led(channel, args.color in (channel, "white"))
+    elif args.cmd == "port":
+        led("port-x-uart", args.mode == "uart")
+    elif args.cmd == "button":
+        for path in Path("/sys/class/input").glob("event*/device/name"):
+            if path.read_text().strip() == "whisplay-button":
+                return subprocess.call(["evtest", "/dev/input/" + path.parents[1].name])
+        parser.exit(1, "Whisplay button input device missing\n")
+    else:
+        sys.path.insert(0, "/usr/share/whisplay-plus")
+        from whisplay_sensors import QMI8658B, MQC5883P
+        bus = I2CBus()
+        for sensor in (QMI8658B, MQC5883P):
+            print(sensor.__name__, sensor(bus).read())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

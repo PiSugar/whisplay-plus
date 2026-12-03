@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+case "${1:-}" in
+    start)
+        [ -d /sys/module/snd_soc_whisplay_plus ] ||
+            insmod "/lib/modules/$(uname -r)/extra/snd-soc-whisplay-plus.ko"
+        ;;
+    stop) : ;; # ALSA clients release the driver at shutdown.
+    *) exit 1 ;;
+esac

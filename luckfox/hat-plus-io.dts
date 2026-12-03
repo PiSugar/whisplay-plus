@@ -1,0 +1,92 @@
+/dts-v1/;
+/plugin/;
+
+&{/} {
+    #address-cells = <1>;
+    #size-cells = <1>;
+    sai1: sai@ff310000 {
+        compatible = "rockchip,rk3506-sai", "rockchip,sai-v1";
+        reg = <0xff310000 0x1000>;
+        interrupts = <0 51 4>;
+        clocks = <&cru 159>, <&cru 160>;
+        clock-names = "mclk", "hclk";
+        resets = <&cru 226>, <&cru 227>;
+        reset-names = "m", "h";
+        dmas = <&dmac1 3 0xff2880a4 0x04000000 0 0>,
+               <&dmac1 2 0xff2880a4 0x02000000 0 0>;
+        dma-names = "tx", "rx";
+        #sound-dai-cells = <0>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&sai_pins>;
+        status = "okay";
+    };
+    hat_mclk: es8389-mclk {
+        compatible = "fixed-clock";
+        #clock-cells = <0>;
+        clock-frequency = <24576000>;
+    };
+    hat_supply: whisplay-3v3 {
+        compatible = "regulator-fixed";
+        regulator-name = "whisplay-3v3";
+        regulator-min-microvolt = <3300000>;
+        regulator-max-microvolt = <3300000>;
+        regulator-always-on;
+    };
+    sound {
+        compatible = "pisugar,whisplay-soundcard";
+        i2s-controller = <&sai1>;
+        whisplay,es8389-codec = <&hat_codec>;
+        whisplay,es8389-mclk-fs = <512>;
+        whisplay,no-continuous-clock;
+    };
+    whisplay-leds {
+        compatible = "gpio-leds";
+        red { label = "whisplay:red"; gpios = <&gpio0 11 1>; default-state = "off"; };
+        green { label = "whisplay:green"; gpios = <&gpio0 12 1>; default-state = "off"; };
+        blue { label = "whisplay:blue"; gpios = <&gpio0 13 1>; default-state = "off"; };
+        port-x { label = "whisplay:port-x-uart"; gpios = <&gpio0 4 0>; default-state = "off"; };
+    };
+    whisplay-button {
+        compatible = "gpio-keys";
+        pinctrl-names = "default";
+        pinctrl-0 = <&button_pin>;
+        button {
+            label = "Whisplay button";
+            linux,code = <0x100>; /* BTN_0 */
+            gpios = <&gpio0 3 0>;
+            debounce-interval = <10>;
+        };
+    };
+};
+
+&{/pinctrl} {
+    whisplay-plus-io {
+        sai_pins: sai1-pins {
+            rockchip,pins = <0 14 75 &bias_none>, <0 16 76 &bias_none>,
+                            <0 17 77 &bias_none>, <0 18 78 &bias_none>;
+        };
+        button_pin: button-pin { rockchip,pins = <0 3 0 &bias_down>; };
+        uart_pins: uart1-pins { rockchip,pins = <0 22 16 &bias_none>, <0 23 17 &bias_up>; };
+    };
+};
+
+&{/serial@ff0b0000} {
+    status = "okay";
+    pinctrl-names = "default";
+    pinctrl-0 = <&uart_pins>;
+};
+
+&{/i2c@ff050000} {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    hat_codec: whisplay@10 {
+        compatible = "pisugar,whisplay";
+        reg = <0x10>;
+        #sound-dai-cells = <0>;
+        clocks = <&hat_mclk>;
+        clock-names = "mclk";
+        vddd-supply = <&hat_supply>;
+        vdda-supply = <&hat_supply>;
+        everest,mclk-src = /bits/ 8 <0x40>;
+    };
+};

@@ -10,3 +10,6 @@ tools/
 *.symvers
 .*.cmd
 __pycache__/
+
+!luckfox/modules/6.1.99/snd-soc-whisplay-plus.ko
+/output/luckfox/*.img.xz
