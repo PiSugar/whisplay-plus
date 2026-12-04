@@ -3,6 +3,38 @@
 The supported board image is **Luckfox_Lyra_Zero_W_MicroSD_261020**
 (Buildroot, ARMv7 Linux 6.1.99). [Luckfox image downloads](https://wiki.luckfox.com/Luckfox-Lyra/Download)
 
+## Migrate from the SPI Whisplay HAT
+
+If this card ran the original SPI HAT, exit the chatbot or other foreground
+HAT app from the Whisplay menu. In a root shell on the Buildroot host, stop
+the old service before installing the HAT+ drivers:
+
+```sh
+if [ -f /etc/init.d/S99whisplay-daemon ]; then
+    sh /etc/init.d/S99whisplay-daemon stop
+fi
+```
+
+If the old setup enabled SPI0 through `luckfox-config`, save a copy of
+`/etc/luckfox-config.json`, then disable that SPI0 configuration in
+`luckfox-config`. Its pin routing can conflict with HAT+ audio or Grove UART
+at boot. Preserve settings for unrelated peripherals. Keep the chatbot's
+`.env` and application data for the HAT+ setup.
+
+Continue with the driver installation below. If the installer reports that
+the stock boot image is unavailable because the SPI setup replaced the boot
+FIT, use the matching **261020** vendor `boot.img` from the host after
+reviewing the boot customizations that will be replaced:
+
+```sh
+./luckfox/install-adb.sh SERIAL /path/to/261020/boot.img --replace-boot
+```
+
+After either install path, reboot once. This clears the old in-memory audio
+overlay and module. Verify that `/sys/module/snd_soc_whisplay_plus` exists
+and that `cat /proc/asound/cards` lists `whisplaysound` before starting
+the HAT+ chatbot.
+
 ## Install the drivers
 
 Connect the running board over USB. From the repository root on a host with
