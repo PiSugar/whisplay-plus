@@ -167,10 +167,8 @@ GitHub Actions builds the arm64 Raspberry Pi OS Desktop release image with
 - PiSugar Power Manager, Sugar Wi-Fi configuration, Node.js 20 and automatic
   root filesystem expansion on first boot.
 
-Pushes to `main` and `develop` build and validate the image. `develop` updates
-the `develop-latest` prerelease, while a `v*` tag creates a normal GitHub
-Release. The workflow can also be run manually; manual and `main` builds keep
-their assets as workflow artifacts instead of publishing a Release.
+Pushing a version tag builds and validates the image, then publishes it as a
+GitHub Release.
 
 The repository version is tracked in [`VERSION`](VERSION). Update it in the
 release commit and create an annotated tag in the form `vX.Y.Z` on that commit.
