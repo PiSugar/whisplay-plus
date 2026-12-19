@@ -1,0 +1,2 @@
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="whisplay-button", GROUP="gpio", MODE="0660"
+ACTION=="add", SUBSYSTEM=="leds", KERNEL=="whisplay:red|whisplay:green|whisplay:blue", RUN+="/usr/bin/chgrp gpio /sys%p/brightness", RUN+="/usr/bin/chmod g+w /sys%p/brightness"

@@ -35,6 +35,12 @@ The ES8389 control interface is on I²C8 at 0x10. With a straight-through header
 
 For the optional audio overlay, use an interposer that **isolates ROCK pin 35** and routes **ROCK pin 36 to HAT pin 35**. Install with `sudo ./radxa/rock-5c/install.sh --audio` and reboot. Keep the `--audio` option on subsequent installs with this wiring. On the official kernel, simultaneous playback and stereo capture were verified at 48 kHz, S16_LE on `hw:whisplaysound,0` by recording two successive speaker tones on both microphone channels.
 
+### Recording sample rate and playback clicks
+
+Use **48 kHz** when recording from Whisplay Sound on the ROCK 5C desktop. On the tested Radxa image, PipeWire ran the capture device at 48 kHz while `parecord` defaulted to 44.1 kHz. With that default, the demo's **Record** button produced a WAV file with sharp transients roughly every 43 ms, audible as repeated clicks during automatic playback.
+
+On ROCK 5C the demo passes `--rate=48000 --format=s16le --channels=2 --latency-msec=50` to `parecord`. With these settings, the periodic spikes disappeared from both the captured WAV and the playback monitor signal in the same test. The demo selects these options only on ROCK 5C. Raspberry Pi continues to use its existing recording defaults.
+
 ## Rollback
 
 The installer installs `unclutter-xfixes` if needed and enables it for KDE logins via `/etc/xdg/autostart/whisplay-touch-cursor.desktop`. For offline installation, install the package in advance. To undo the cursor setting, remove that autostart file and log in again. If you also configured it manually for your account, remove the same entry under `~/.config/autostart/`.

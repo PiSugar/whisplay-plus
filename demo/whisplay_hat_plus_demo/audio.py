@@ -88,13 +88,21 @@ def play_tone(sink: str):
     return subprocess.Popen(cmd)
 
 
-def record(source: str, seconds: float = 4.0):
+def _start_recording(source: str):
     if RECORDING.exists():
         RECORDING.unlink()
-    cmd = ["parecord", f"--device={source}", "--file-format=wav", str(RECORDING)]
-    if not source:
-        cmd.pop(1)
-    proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    cmd = ["parecord"]
+    if source:
+        cmd.append(f"--device={source}")
+    compatible = Path("/proc/device-tree/compatible")
+    if compatible.exists() and b"radxa,rock-5c" in compatible.read_bytes().split(b"\0"):
+        cmd.extend([f"--rate={RATE}", "--format=s16le", "--channels=2", "--latency-msec=50"])
+    cmd.extend(["--file-format=wav", str(RECORDING)])
+    return subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def record(source: str, seconds: float = 4.0):
+    proc = _start_recording(source)
     started = time.monotonic()
     while time.monotonic() - started < seconds:
         time.sleep(0.1)
@@ -107,12 +115,7 @@ def record(source: str, seconds: float = 4.0):
 
 
 def record_with_peak(source: str, seconds: float, on_peak) -> Path:
-    if RECORDING.exists():
-        RECORDING.unlink()
-    cmd = ["parecord", f"--device={source}", "--file-format=wav", str(RECORDING)]
-    if not source:
-        cmd.pop(1)
-    proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    proc = _start_recording(source)
     started = time.monotonic()
     try:
         while time.monotonic() - started < seconds:

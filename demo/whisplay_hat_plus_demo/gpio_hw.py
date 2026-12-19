@@ -2,6 +2,31 @@ from __future__ import annotations
 
 import subprocess
 import time
+from pathlib import Path
+
+
+class Rock5cGpioHardware:
+    def __init__(self):
+        from evdev import InputDevice
+
+        self.leds = [Path("/sys/class/leds") / f"whisplay:{color}" / "brightness"
+                     for color in ("red", "green", "blue")]
+        self.set_rgb(0, 0, 0)
+        self.button = InputDevice("/dev/input/by-path/platform-whisplay-button-event")
+
+    def set_rgb(self, r: int, g: int, b: int) -> None:
+        for led, value in zip(self.leds, (r, g, b)):
+            led.write_text("1" if value else "0")
+        self.last_rgb = (r, g, b)
+
+    def poll_button(self) -> bool:
+        from evdev.ecodes import BTN_0
+
+        return BTN_0 in self.button.active_keys()
+
+    def close(self) -> None:
+        self.button.close()
+        self.set_rgb(0, 0, 0)
 
 
 BOARD_TO_BCM = {

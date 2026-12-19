@@ -7,6 +7,7 @@ import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 
 os.environ.setdefault("SDL_ENABLE_SCREEN_KEYBOARD", "0")
 os.environ.setdefault("SDL_IME_SHOW_UI", "0")
@@ -16,7 +17,7 @@ os.environ.setdefault("SDL_MOUSE_TOUCH_EVENTS", "0")
 import pygame
 
 from . import audio
-from .gpio_hw import GpioHardware
+from .gpio_hw import GpioHardware, Rock5cGpioHardware
 
 try:
     from smbus2 import SMBus
@@ -133,15 +134,17 @@ class HatPlusDemo:
         self.init_hardware()
 
     def init_hardware(self) -> None:
+        compatible = Path("/proc/device-tree/compatible")
+        rock5c = compatible.exists() and b"radxa,rock-5c" in compatible.read_bytes().split(b"\0")
         try:
-            self.bus = SMBus(1)
+            self.bus = SMBus(8 if rock5c else 1)
             self.qmi = QMI8658B(self.bus)
             self.qmc = MQC5883P(self.bus)
         except Exception as exc:
             self.imu_error = str(exc)
             self.mag_error = str(exc)
         try:
-            self.gpio = GpioHardware()
+            self.gpio = Rock5cGpioHardware() if rock5c else GpioHardware()
         except Exception as exc:
             self.gpio_error = str(exc)
         self.refresh_audio()
