@@ -7,7 +7,7 @@
         pwms = <&pwm11 0 50000 0>;
         power-supply = <&vcc_3v3_s0>;
         brightness-levels = <0 1 4 9 16 32 64 128 192 255>;
-        default-brightness-level = <8>;
+        default-brightness-level = <9>;
     };
     whisplay_lcd_supply: whisplay-lcd-supply {
         compatible = "regulator-fixed";

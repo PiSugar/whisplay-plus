@@ -21,6 +21,8 @@ The installer builds the ST7701P driver against the running kernel. When the ker
 | Button | Pin 11, `/dev/input/by-path/platform-whisplay-button-event`, BTN_0 |
 | Grove Port.X | Pin 13 defaults low for I²C8. UART on pins 8/10 shares the default debug console. |
 
+The backlight defaults to level 9 (full brightness). The PWM table is nonlinear: level 3 is about 3.5% duty and level 8 is about 75%. The official image can restore a saved level at boot. Use the KDE brightness slider to change the current level.
+
 To sample the IMU and magnetometer, install Debian's `python3-smbus` package and run:
 
 ```sh
@@ -31,7 +33,7 @@ python3 sensors/whisplay_sensors.py --bus 8
 
 The ES8389 control interface is on I²C8 at 0x10. With a straight-through header, BCLK (12), capture data (38) and playback data (40) align. The HAT expects LRCK on pin 35. ROCK 5C routes I2S1 LRCK to pin 36 and I2S1 MCLK to pin 35.
 
-For the optional audio overlay, use an interposer that **isolates ROCK pin 35** and routes **ROCK pin 36 to HAT pin 35**. Install with `sudo ./radxa/rock-5c/install.sh --audio` and reboot. The codec module builds on the official kernel and the overlay merges with the board DTB. Playback and capture require validation with this wiring.
+For the optional audio overlay, use an interposer that **isolates ROCK pin 35** and routes **ROCK pin 36 to HAT pin 35**. Install with `sudo ./radxa/rock-5c/install.sh --audio` and reboot. Keep the `--audio` option on subsequent installs with this wiring. On the official kernel, simultaneous playback and stereo capture were verified at 48 kHz, S16_LE on `hw:whisplaysound,0` by recording two successive speaker tones on both microphone channels.
 
 ## Rollback
 
