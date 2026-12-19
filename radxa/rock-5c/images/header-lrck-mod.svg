@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460" role="img" aria-labelledby="title desc">
+  <title id="title">Stacking header modification for ROCK 5C audio</title>
+  <desc id="desc">Find pins 35 and 36 in the third pair from the 39/40 end. Pull both contacts. Insert a longer contact into 36. Bend its exposed upper shaft across one row and straighten its tip over 35. The lower contact stays at ROCK 5C pin 36.</desc>
+  <defs>
+    <pattern id="holes" x="257" y="52" width="32" height="24" patternUnits="userSpaceOnUse">
+      <rect x="12" y="8" width="8" height="8" fill="white" stroke="#181818" stroke-width="2"/>
+    </pattern>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M-2 2l4-4M0 8l8-8M6 10l4-4" stroke="#aaa" stroke-width="1"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0l10 5-10 5 3-5z" fill="#181818"/>
+    </marker>
+    <g id="body" stroke="#181818" stroke-width="2.4">
+      <rect x="44" y="0" width="184" height="58" rx="3" fill="url(#hatch)"/>
+      <path d="M85 0h18v58H85zM169 0h18v58h-18z" fill="white"/>
+    </g>
+    <g id="straight" stroke="#181818" stroke-width="2.6" fill="white">
+      <path d="M-4 0v-68l4-5 4 5V0z"/>
+    </g>
+  </defs>
+  <rect width="1000" height="460" fill="white"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#181818">
+    <text x="28" y="71" font-size="21" font-weight="bold">40-pin header</text>
+    <text x="28" y="97" font-size="16">Top view · HAT+ side</text>
+    <rect x="255" y="49" width="644" height="54" rx="5" fill="white" stroke="#181818" stroke-width="2.5"/>
+    <rect x="257" y="52" width="640" height="48" fill="url(#holes)"/>
+    <rect x="804" y="51" width="26" height="50" rx="4" fill="none" stroke="#181818" stroke-width="3"/>
+    <g text-anchor="middle" font-size="17" font-weight="bold">
+      <text x="273" y="41">1</text><text x="273" y="125">2</text>
+      <text x="817" y="41">35</text><text x="817" y="125">36</text>
+      <text x="881" y="41">39</text><text x="881" y="125">40</text>
+    </g>
+    <path d="M28 144h944M335 165v269M659 165v269" stroke="#b2b2b2" fill="none"/>
+    <g font-size="20" font-weight="bold">
+      <text x="30" y="183">1   Pull both contacts</text>
+      <text x="355" y="183">2   Insert a longer pin</text>
+      <text x="679" y="183">3   Offset the upper tip</text>
+    </g>
+    <g transform="translate(36 332)">
+      <use href="#body"/><use href="#straight" x="94" y="-19"/><use href="#straight" x="178" y="-19"/>
+      <path d="M196-32v-52" stroke="#181818" stroke-width="2.5" marker-end="url(#arrow)" fill="none"/>
+      <path d="M76-32v-52" stroke="#181818" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <path d="M94-15V0m84-15V0" stroke="#777" stroke-dasharray="3 3"/>
+      <g text-anchor="middle" font-size="19"><text x="94" y="84">35</text><text x="178" y="84">36</text></g>
+    </g>
+    <g transform="translate(361 332)">
+      <use href="#body"/>
+      <path d="M174-5v-101l4-5 4 5V-5z" fill="white" stroke="#181818" stroke-width="2.6"/>
+      <path d="M202-82v64" fill="none" stroke="#181818" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <g text-anchor="middle" font-size="19"><text x="94" y="84">35</text><text x="178" y="84">36</text></g>
+    </g>
+    <g transform="translate(685 332)">
+      <use href="#body"/>
+      <path d="M94-114V0m84-110v83" stroke="#999" stroke-dasharray="5 5"/>
+      <path d="M174 48v-62q0-5-7-8l-64-23q-13-5-13-16v-43l4-5 4 5v43q0 6 8 9l65 23q11 4 11 15v62z" fill="white" stroke="#181818" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M169-81q-14-12-47-10" fill="none" stroke="#181818" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <text x="78" y="-102" text-anchor="end" font-size="17" font-weight="bold">HAT+ 35</text>
+      <text x="178" y="84" text-anchor="middle" font-size="17" font-weight="bold">ROCK 5C 36</text>
+      <text x="94" y="84" text-anchor="middle" font-size="16">35</text>
+    </g>
+  </g>
+</svg>

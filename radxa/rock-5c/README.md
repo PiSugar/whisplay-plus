@@ -33,7 +33,23 @@ python3 sensors/whisplay_sensors.py --bus 8
 
 The ES8389 control interface is on I²C8 at 0x10. With a straight-through header, BCLK (12), capture data (38) and playback data (40) align. The HAT expects LRCK on pin 35. ROCK 5C routes I2S1 LRCK to pin 36 and I2S1 MCLK to pin 35.
 
-For the optional audio overlay, use an interposer that **isolates ROCK pin 35** and routes **ROCK pin 36 to HAT pin 35**. Install with `sudo ./radxa/rock-5c/install.sh --audio` and reboot. Keep the `--audio` option on subsequent installs with this wiring. On the official kernel, simultaneous playback and stereo capture were verified at 48 kHz, S16_LE on `hw:whisplaysound,0` by recording two successive speaker tones on both microphone channels.
+### Modify a 40-pin stacking header
+
+The modified header carries **ROCK 5C physical pin 36 (LRCK) to HAT+ physical pin 35**. Disconnect power and remove the stacking header from both boards before working on it.
+
+1. Locate pins 35 and 36. They form the third pair counting from the pin 39/40 end. Pull both metal contacts straight out of the stacking header.
+2. Pull one longer contact from a spare header and insert it into position **36**. Leave position **35** empty at the ROCK 5C end.
+3. Bend the exposed upper part of the longer pin across one row toward **35**, then bend the tip upright so it enters the HAT+ pin 35 socket parallel to its neighbours. The base stays in position 36.
+
+![Pin locator and three assembly steps showing the longer pin offset from ROCK 5C pin 36 to HAT+ pin 35.](images/header-lrck-mod.svg)
+
+| Modified header | Header on the ROCK 5C, before seating the HAT+ |
+| --- | --- |
+| ![Close-up of the longer contact bent across one row.](images/header-bent-pin.webp) | ![The offset tip aligned under the HAT+ socket.](images/header-on-rock-5c.webp) |
+
+Before fitting the header, use a continuity meter to check the path from the ROCK-side 36 contact to the HAT-side 35 tip. Check that the bent section clears adjacent pins and that ROCK-side 35 is isolated.
+
+Install with `sudo ./radxa/rock-5c/install.sh --audio` and reboot. Keep the `--audio` option on subsequent installs with this wiring. On the official kernel, simultaneous playback and stereo capture were verified at 48 kHz, S16_LE on `hw:whisplaysound,0` by recording two successive speaker tones on both microphone channels.
 
 ### Recording sample rate and playback clicks
 
