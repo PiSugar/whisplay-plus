@@ -1,0 +1,39 @@
+/dts-v1/;
+/plugin/;
+
+&i2c8 {
+    status = "okay";
+    pinctrl-names = "default";
+    pinctrl-0 = <&i2c8m2_xfer>;
+    clock-frequency = <100000>;
+};
+
+&pinctrl {
+    whisplay-plus {
+        whisplay_button_pin: button-pin {
+            rockchip,pins = <4 11 0 &pcfg_pull_down>;
+        };
+    };
+};
+
+&{/} {
+    whisplay-leds {
+        compatible = "gpio-leds";
+        red { label = "whisplay:red"; gpios = <&gpio1 13 1>; };
+        green { label = "whisplay:green"; gpios = <&gpio1 8 1>; };
+        blue { label = "whisplay:blue"; gpios = <&gpio1 5 1>; };
+        port-x { label = "whisplay:port-x-uart"; gpios = <&gpio4 10 0>; };
+    };
+
+    whisplay-button {
+        compatible = "gpio-keys";
+        pinctrl-names = "default";
+        pinctrl-0 = <&whisplay_button_pin>;
+        button {
+            label = "Whisplay button";
+            linux,code = <0x100>;
+            gpios = <&gpio4 11 0>;
+            debounce-interval = <10>;
+        };
+    };
+};

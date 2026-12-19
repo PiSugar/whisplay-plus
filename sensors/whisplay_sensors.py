@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import argparse
 import math
 import struct
 import time
@@ -105,7 +106,9 @@ def main() -> int:
     except ImportError:
         from smbus import SMBus  # type: ignore
 
-    bus = SMBus(BUS_ID)
+    parser = argparse.ArgumentParser(description="Read Whisplay Plus motion sensors")
+    parser.add_argument("--bus", type=int, default=BUS_ID, help="Linux I2C bus number")
+    bus = SMBus(parser.parse_args().bus)
     qmi = QMI8658B(bus)
     mqc = MQC5883P(bus)
     print(f"QMI8658B addr=0x{QMI8658B_ADDR:02x} id=0x{qmi.who_am_i:02x} rev=0x{qmi.revision:02x}")

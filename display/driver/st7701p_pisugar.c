@@ -497,7 +497,9 @@ static int st7701p_probe(struct mipi_dsi_device *dsi)
 
 	drm_panel_init(&ctx->panel, dev, &st7701p_panel_funcs,
 		       DRM_MODE_CONNECTOR_DSI);
+#ifdef WHISPLAY_HAS_PREPARE_PREV_FIRST
 	ctx->panel.prepare_prev_first = true;
+#endif
 
 	ret = drm_panel_of_backlight(&ctx->panel);
 	if (ret)

@@ -3,6 +3,7 @@
 <img src="https://docs.pisugar.com/img/whisplay_logo@4x-8.png" alt="Whisplay AI Chatbot" width="200" />
 
 > ESP32-P4 work is tracked in [`esp32p4/`](esp32p4/README.md) and Luckfox Lyra Zero W work in [`luckfox/`](luckfox/README.md).
+> Radxa ROCK 5C installation and wiring are documented in [radxa/rock-5c/](radxa/rock-5c/README.md).
 > The Linux driver and installer below target Raspberry Pi.
 
 Whisplay Hat+ driver project for Raspberry Pi OS Desktop on Raspberry Pi 3B/3B+, 4B and 5 (including CM5). It bundles the existing 2.8 inch MIPI-DSI display/touch driver with the Whisplay Sound card driver and a desktop demo that verifies display, touch, speaker, microphone, RGB LED, button, QMI8658B IMU and MQC5883P magnetometer.

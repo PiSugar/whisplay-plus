@@ -1,0 +1,76 @@
+/dts-v1/;
+/plugin/;
+
+&{/} {
+    whisplay_backlight: whisplay-backlight {
+        compatible = "pwm-backlight";
+        pwms = <&pwm11 0 50000 0>;
+        power-supply = <&vcc_3v3_s0>;
+        brightness-levels = <0 1 4 9 16 32 64 128 192 255>;
+        default-brightness-level = <8>;
+    };
+    whisplay_lcd_supply: whisplay-lcd-supply {
+        compatible = "regulator-fixed";
+        regulator-name = "whisplay-lcd";
+        gpio = <&gpio4 4 0>;
+        enable-active-high;
+        regulator-boot-on;
+    };
+};
+
+&pwm11 {
+    status = "okay";
+    pinctrl-names = "active";
+    pinctrl-0 = <&pwm11m1_pins>;
+};
+
+&dsi0 {
+    status = "okay";
+    #address-cells = <1>;
+    #size-cells = <0>;
+    panel@0 {
+        compatible = "pisugar,st7701p-480x640";
+        reg = <0>;
+        power-supply = <&whisplay_lcd_supply>;
+        reset-gpios = <&gpio1 11 1>;
+        backlight = <&whisplay_backlight>;
+        port {
+            panel_in: endpoint { remote-endpoint = <&dsi_out>; };
+        };
+    };
+    ports {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        port@1 {
+            reg = <1>;
+            dsi_out: endpoint { remote-endpoint = <&panel_in>; };
+        };
+    };
+};
+
+&route_dsi0 { status = "okay"; connect = <&vp3_out_dsi0>; };
+&dsi0_in_vp2 { status = "disabled"; };
+&dsi0_in_vp3 { status = "okay"; };
+
+&i2c5 {
+    status = "okay";
+    pinctrl-names = "default";
+    pinctrl-0 = <&i2c5m2_xfer>;
+    clock-frequency = <100000>;
+    #address-cells = <1>;
+    #size-cells = <0>;
+    touchscreen@5d {
+        compatible = "goodix,gt911";
+        reg = <0x5d>;
+        interrupt-parent = <&gpio1>;
+        interrupts = <12 2>;
+        irq-gpios = <&gpio1 12 0>;
+        reset-gpios = <&gpio1 9 0>;
+        AVDD28-supply = <&vcc_3v3_s0>;
+        VDDIO-supply = <&vcc_3v3_s0>;
+        touchscreen-size-x = <480>;
+        touchscreen-size-y = <640>;
+        touchscreen-inverted-x;
+        touchscreen-inverted-y;
+    };
+};
