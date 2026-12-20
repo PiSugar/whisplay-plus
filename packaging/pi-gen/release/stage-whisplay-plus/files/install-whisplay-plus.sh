@@ -119,17 +119,7 @@ for desktop in "$repo_dir"/demo/test_apps/*/*.desktop; do
   install -m 0644 "$desktop" /usr/share/applications/
 done
 
-cat > /etc/asound.conf <<'EOF'
-pcm.!default {
-    type plug
-    slave.pcm "whisplaysound"
-}
-
-ctl.!default {
-    type hw
-    card whisplaysound
-}
-EOF
+install -m 0644 "$repo_dir/sound/asound.conf" /etc/asound.conf
 
 system_labwc=/etc/xdg/labwc/rc.xml
 if [ -f "$system_labwc" ]; then

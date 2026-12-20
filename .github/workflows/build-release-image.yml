@@ -173,6 +173,7 @@ jobs:
           grep -q '^dtoverlay=whisplay-plus,display_dsi=1$' "$boot/config.txt"
           grep -q '^dtoverlay=whisplay-plus$' "$boot/config.txt"
           sudo grep -q 'whisplaysound' "$root/etc/asound.conf"
+          sudo cmp "$GITHUB_WORKSPACE/sound/asound.conf" "$root/etc/asound.conf"
           test -L "$root/etc/systemd/system/multi-user.target.wants/whisplay-expand-rootfs.service"
           test -L "$root/etc/systemd/system/multi-user.target.wants/sugar-wifi-config.service"
 
