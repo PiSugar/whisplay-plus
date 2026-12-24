@@ -1,0 +1,30 @@
+/dts-v1/;
+/plugin/;
+
+/* A733 bank numbers are relative to each controller. PL is r_pio bank 0. */
+&twi0 {
+	status = "okay";
+	clock-frequency = <100000>;
+	twi_drv_used = <0>;
+};
+
+
+&{/} {
+	whisplay-leds {
+		compatible = "gpio-leds";
+		red { label = "whisplay:red"; gpios = <&pio 3 0 1>; };
+		green { label = "whisplay:green"; gpios = <&r_pio 0 3 1>; };
+		blue { label = "whisplay:blue"; gpios = <&r_pio 0 2 1>; };
+		port-x { label = "whisplay:port-x-uart"; gpios = <&pio 1 1 0>; };
+	};
+
+	whisplay-button {
+		compatible = "gpio-keys";
+		button {
+			label = "Whisplay button";
+			linux,code = <0x100>;
+			gpios = <&pio 1 0 32>;
+			debounce-interval = <20>;
+		};
+	};
+};

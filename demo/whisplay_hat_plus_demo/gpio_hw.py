@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 
-class Rock5cGpioHardware:
+class LedClassGpioHardware:
     def __init__(self):
         from evdev import InputDevice
 

@@ -17,7 +17,7 @@ os.environ.setdefault("SDL_MOUSE_TOUCH_EVENTS", "0")
 import pygame
 
 from . import audio
-from .gpio_hw import GpioHardware, Rock5cGpioHardware
+from .gpio_hw import GpioHardware, LedClassGpioHardware
 
 try:
     from smbus2 import SMBus
@@ -136,15 +136,17 @@ class HatPlusDemo:
     def init_hardware(self) -> None:
         compatible = Path("/proc/device-tree/compatible")
         rock5c = compatible.exists() and b"radxa,rock-5c" in compatible.read_bytes().split(b"\0")
+        release = Path("/etc/orangepi-release")
+        self.zero3w = release.is_file() and "BOARD=orangepizero3w" in release.read_text().splitlines()
         try:
-            self.bus = SMBus(8 if rock5c else 1)
+            self.bus = SMBus(0 if self.zero3w else 8 if rock5c else 1)
             self.qmi = QMI8658B(self.bus)
             self.qmc = MQC5883P(self.bus)
         except Exception as exc:
             self.imu_error = str(exc)
             self.mag_error = str(exc)
         try:
-            self.gpio = Rock5cGpioHardware() if rock5c else GpioHardware()
+            self.gpio = LedClassGpioHardware() if rock5c or self.zero3w else GpioHardware()
         except Exception as exc:
             self.gpio_error = str(exc)
         self.refresh_audio()
@@ -152,6 +154,13 @@ class HatPlusDemo:
     def refresh_audio(self) -> None:
         self.source, self.source_label = audio.find_device("sources")
         self.sink, self.sink_label = audio.find_device("sinks")
+        self.direct_mic = self.zero3w and "whisplay" not in (self.source + self.source_label).lower()
+        if self.direct_mic:
+            # No PulseAudio source to adjust when recording directly from ALSA.
+            self.source, self.source_label = "", "Whisplay Sound (ALSA)"
+        if self.zero3w:
+            self.status = "Ready"
+            return
         ok = audio.set_100_percent(self.source, self.sink)
         self.status = "Audio set to 100%" if ok else "Audio device selected"
 
@@ -185,13 +194,18 @@ class HatPlusDemo:
             return
         audio.set_100_percent(self.source, self.sink)
         self.recording = True
-        self.status = "Recording mic at 100%"
+        self.status = "Recording mic" if self.direct_mic else "Recording mic at 100%"
         self.record_thread = threading.Thread(target=self._record_worker, daemon=True)
         self.record_thread.start()
 
     def _record_worker(self) -> None:
         try:
-            path = audio.record_with_peak(self.source, 4.0, self.set_record_peak)
+            if self.direct_mic:
+                from .zero3w_audio import record_mic
+
+                path = record_mic(4.0, self.set_record_peak)
+            else:
+                path = audio.record_with_peak(self.source, 4.0, self.set_record_peak)
             self.record_peak = audio.wav_peak(path)
             audio.set_100_percent(self.source, self.sink)
             self.stop_player()
@@ -461,7 +475,7 @@ class HatPlusDemo:
 
     def draw_audio_panel(self, x, y, w, h) -> None:
         self.panel(x, y, w, h)
-        self.text("Sound", x + 12, y + 10, self.body_font, GREEN if self.source and self.sink else RED)
+        self.text("Sound", x + 12, y + 10, self.body_font, GREEN if (self.source or self.direct_mic) and self.sink else RED)
         self.text(self.fit(self.sink_label, 22), x + 12, y + 34, self.small_font, TEXT)
         self.draw_level_bar(x + 12, y + 57, w - 24, 14, self.record_peak, active=self.recording)
         label = "live mic" if self.recording else f"mic peak {int(self.record_peak * 100)}%"
